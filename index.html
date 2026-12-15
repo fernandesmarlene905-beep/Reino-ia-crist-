@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>REINO • Assistente Inteligente</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --sky: #0ea5e9;
+      --sky-light: #e0f2fe;
+      --gold: #d4af37;
+      --gold-soft: #fef9c3;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Topo limpo */
+    header {
+      height: 60px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.95);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: 0.5px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff 30%, var(--sky-light) 100%);
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.18);
+    }
+    .brand span { color: var(--sky); }
+
+    .btn-beneficios {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-beneficios:hover { background: var(--gold-soft); }
+    .dot-gold { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+
+    /* Gaveta Benefícios (oculta por padrão) */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      opacity: 0; pointer-events: none; transition: 0.25s; z-index: 30;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed; top: 0; right: -340px; width: 320px; max-width: 88vw; height: 100dvh;
+      background: var(--bg); border-left: 1px solid var(--border);
+      padding: 20px 16px; display: flex; flex-direction: column; gap: 14px;
+      transition: right 0.28s ease; z-index: 40; box-shadow: var(--shadow);
+      overflow-y: auto;
+    }
+    .drawer.open { right: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .drawer-header h2 { font-size: 16px; color: var(--text); }
+    .btn-close { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; padding: 4px; }
+
+    .card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      background: var(--surface); display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-tag {
+      align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px; background: var(--sky-light); color: #0369a1;
+    }
+    .card-tag.gold { background: var(--gold-soft); color: #854d0e; }
+    .card h3 { font-size: 15px; }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .quota-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; font-weight: 600;
+    }
+    .quota-count { color: var(--sky); }
+    .card-btn {
+      margin-top: 4px; width: 100%; padding: 10px; border-radius: 10px; border: none;
+      background: var(--sky); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+      text-align: center; text-decoration: none; display: block;
+    }
+    .card-btn.outline { background: #fff; color: var(--text); border: 1px solid var(--gold); }
+
+    /* Área Central do Chat */
+    main {
+      flex: 1; overflow-y: auto; padding: 20px 16px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .chat-container { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+    .welcome-box {
+      margin: auto 0; text-align: center; padding: 20px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .welcome-box h1 {
+      font-size: 24px; font-weight: 700;
+      background: linear-gradient(90deg, var(--sky), #0284c7, var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .welcome-box p { font-size: 14px; color: var(--muted); max-width: 420px; line-height: 1.5; }
+
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 14px; font-size: 13px; color: var(--text); cursor: pointer; transition: 0.2s;
+    }
+    .chip:hover { border-color: var(--sky); background: var(--sky-light); }
+
+    /* Mensagens */
+    .msg { display: flex; flex-direction: column; max-width: 85%; gap: 6px; animation: fadeIn 0.2s ease; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.model { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 12px 16px; border-radius: 18px; font-size: 15px; line-height: 1.5;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user .bubble { background: var(--sky); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.model .bubble { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg.model .bubble a { color: #0284c7; font-weight: 600; word-break: break-all; }
+    .msg img { max-width: 180px; border-radius: 12px; border: 1px solid var(--border); }
+
+    .typing { font-size: 13px; color: var(--muted); padding: 6px 12px; }
+
+    /* Rodapé / Input estilo Gemini */
+    footer {
+      padding: 10px 16px 16px; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .input-wrap {
+      width: 100%; max-width: 720px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 24px;
+      padding: 8px 12px; display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--sky); background: #fff; box-shadow: 0 4px 16px rgba(14, 165, 233, 0.1); }
+
+    .preview-bar { display: none; align-items: center; gap: 8px; padding: 4px 6px; }
+    .preview-bar.active { display: flex; }
+    .preview-bar img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gold); }
+    .preview-bar span { font-size: 12px; color: var(--muted); flex: 1; }
+    .preview-remove { background: none; border: none; color: #ef4444; font-weight: 700; cursor: pointer; font-size: 16px; }
+
+    .input-row { display: flex; align-items: flex-end; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent;
+      color: var(--muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; font-size: 19px;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--sky); }
+
+    textarea {
+      flex: 1; border: none; background: transparent; resize: none; outline: none;
+      font-size: 15px; line-height: 1.4; max-height: 120px; padding: 8px 4px; color: var(--text);
+    }
+    .send-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: var(--sky); color: #fff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; font-size: 16px; transition: 0.2s;
+    }
+    .send-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge" title="Assistente REINO">
+        <!-- Mascote flutuante branco/azul-celeste/dourado minimalista -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="5" y="4" width="14" height="11" rx="5.5" fill="#ffffff" stroke="#0ea5e9" stroke-width="2"/>
+          <circle cx="9.5" cy="9.5" r="1.3" fill="#0ea5e9"/>
+          <circle cx="14.5" cy="9.5" r="1.3" fill="#0ea5e9"/>
+          <path d="M8 18.5C9.5 20 14.5 20 16 18.5" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>REINO <span>IA</span></div>
+    </div>
+
+    <button class="btn-beneficios" id="openDrawer">
+      <span class="dot-gold"></span>
+      Benefícios
+    </button>
+  </header>
+
+  <!-- Gaveta lateral Benefícios (oculta até clicar) -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="beneficiosDrawer">
+    <div class="drawer-header">
+      <h2>Benefícios & Módulos</h2>
+      <button class="btn-close" id="closeDrawer">&times;</button>
+    </div>
+
+    <div class="card">
+      <span class="card-tag">Acesso Direto</span>
+      <h3>Reino Pregadores e Cantores</h3>
+      <p>App exclusivo para agendas, pregações e materiais de divulgação.</p>
+      <a class="card-btn" href="https://acloudedeamisvaiusardebondadenasuatecnologia.netlify.app/" target="_blank" rel="noopener">
+        Abrir Módulo
+      </a>
+    </div>
+
+    <div class="card">
+      <span class="card-tag gold">Assinantes</span>
+      <h3>Reino Pedidos</h3>
+      <p>Escolha modelo, envie seus dados e foto para produção na Central.</p>
+      <div class="quota-bar">
+        <span>Cota atual:</span>
+        <span class="quota-count" id="quotaDisplay">10 usos disponíveis</span>
+      </div>
+      <button class="card-btn outline" onclick="iniciarModulo('Quero fazer um pedido no Reino Pedidos.')">
+        Iniciar Pedido
+      </button>
+    </div>
+
+    <div class="card">
+      <span class="card-tag">Infantil</span>
+      <h3>Reino Kids</h3>
+      <p>Atendimento guiado com Miguel Kids para temas e artes infantis.</p>
+      <button class="card-btn outline" onclick="iniciarModulo('Quero fazer um pedido no Reino Kids.')">
+        Abrir Reino Kids
+      </button>
+    </div>
+  </aside>
+
+  <!-- Chat Central -->
+  <main id="chatScroll">
+    <div class="chat-container" id="chatContainer">
+      <div class="welcome-box" id="welcomeBox">
+        <h1>Como posso ajudar hoje?</h1>
+        <p>Converse naturalmente, tire dúvidas do dia a dia ou toque em <strong>Benefícios</strong> ali em cima para acessar seus módulos.</p>
+        <div class="chips">
+          <button class="chip" onclick="enviarRapido('Quero fazer um pedido de arte')">Fazer um pedido</button>
+          <button class="chip" onclick="enviarRapido('Preciso de material para pregadores e cantores')">Pregadores e Cantores</button>
+          <button class="chip" onclick="enviarRapido('Me ajuda a escrever uma mensagem profissional no WhatsApp')">Ajuda no dia a dia</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Campo de envio -->
+  <footer>
+    <div class="input-wrap">
+      <div class="preview-bar" id="previewBar">
+        <img id="previewImg" src="" alt="Prévia" />
+        <span id="previewName">Foto pronta para envio</span>
+        <button class="preview-remove" id="removeImg" title="Remover foto">&times;</button>
+      </div>
+
+      <div class="input-row">
+        <input type="file" id="fileInput" accept="image/*" hidden />
+        <button class="icon-btn" id="attachBtn" title="Enviar foto">&#128247;</button>
+        <textarea id="msgInput" rows="1" placeholder="Digite sua mensagem aqui..."></textarea>
+        <button class="send-btn" id="sendBtn" title="Enviar">&#10148;</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const drawer = document.getElementById("beneficiosDrawer");
+    const overlay = document.getElementById("drawerOverlay");
+    const chatContainer = document.getElementById("chatContainer");
+    const chatScroll = document.getElementById("chatScroll");
+    const welcomeBox = document.getElementById("welcomeBox");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const fileInput = document.getElementById("fileInput");
+    const previewBar = document.getElementById("previewBar");
+    const previewImg = document.getElementById("previewImg");
+    const quotaDisplay = document.getElementById("quotaDisplay");
+
+    let history = [];
+    let pendingImage = null;
+    let isSending = false;
+
+    // Controle local de cota (padrão 10 usos)
+    let usos = parseInt(localStorage.getItem("reino_cota_usos") || "10", 10);
+    function atualizarCota() {
+      quotaDisplay.textContent = `${usos} ${usos === 1 ? "uso disponível" : "usos disponíveis"}`;
+    }
+    atualizarCota();
+
+    // Abrir / fechar gaveta Benefícios
+    function toggleDrawer(open) {
+      drawer.classList.toggle("open", open);
+      overlay.classList.toggle("open", open);
+    }
+    document.getElementById("openDrawer").onclick = () => toggleDrawer(true);
+    document.getElementById("closeDrawer").onclick = () => toggleDrawer(false);
+    overlay.onclick = () => toggleDrawer(false);
+
+    function iniciarModulo(texto) {
+      toggleDrawer(false);
+      enviarRapido(texto);
+    }
+
+    function enviarRapido(texto) {
+      msgInput.value = texto;
+      sendMessage();
+    }
+
+    // Auto-ajuste da altura do campo
+    msgInput.addEventListener("input", () => {
+      msgInput.style.height = "auto";
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+    });
+
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Seleção e compressão leve da imagem (evita travar celular e limite do Netlify)
+    document.getElementById("attachBtn").onclick = () => fileInput.click();
+    document.getElementById("removeImg").onclick = limparImagem;
+
+    function limparImagem() {
+      pendingImage = null;
+      fileInput.value = "";
+      previewBar.classList.remove("active");
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 1024;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          pendingImage = {
+            mimeType: "image/jpeg",
+            data: dataUrl.split(",")[1],
+            previewUrl: dataUrl
+          };
+          previewImg.src = dataUrl;
+          previewBar.classList.add("active");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function formatarLinks(texto) {
+      const escaped = texto
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(
+        /(https?:\/\/[^\s]+)/g,
+        '<a href="$1" target="_blank" rel="noopener">$1</a>'
+      );
+    }
+
+    function addBubble(role, text, imageUrl = null) {
+      if (welcomeBox) welcomeBox.style.display = "none";
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}`;
+
+      if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        wrap.appendChild(img);
+      }
+
+      if (text) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerHTML = formatarLinks(text);
+        wrap.appendChild(bubble);
+      }
+
+      chatContainer.appendChild(wrap);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    async function sendMessage() {
+      if (isSending) return;
+      const text = msgInput.value.trim();
+      if (!text && !pendingImage) return;
+
+      isSending = true;
+      sendBtn.disabled = true;
+
+      const currentImg = pendingImage;
+      addBubble("user", text || "Foto enviada", currentImg ? currentImg.previewUrl : null);
+
+      history.push({
+        role: "user",
+        text: text || "Segue a foto para o pedido.",
+        image: currentImg ? { mimeType: currentImg.mimeType, data: currentImg.data } : null
+      });
+
+      msgInput.value = "";
+      msgInput.style.height = "auto";
+      limparImagem();
+
+      const typing = document.createElement("div");
+      typing.className = "typing";
+      typing.textContent = "REINO digitando...";
+      chatContainer.appendChild(typing);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: history.slice(-12) })
+        });
+        const data = await res.json();
+        typing.remove();
+
+        if (!res.ok) {
+          addBubble("model", "Aviso: " + (data.error || "Não foi possível responder agora."));
+        } else {
+          const reply = data.reply;
+          addBubble("model", reply);
+          history.push({ role: "model", text: reply });
+
+          // Desconta 1 uso automaticamente ao confirmar pedido
+          if (reply.includes("Pedido feito — aguarde 1 dia para a entrega.") && usos > 0) {
+            usos -= 1;
+            localStorage.setItem("reino_cota_usos", String(usos));
+            atualizarCota();
+          }
+        }
+      } catch (err) {
+        typing.remove();
+        addBubble("model", "Falha de conexão. Verifique sua internet e tente novamente.");
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        msgInput.focus();
+      }
+    }
+
+    sendBtn.onclick = sendMessage;
+  </script>
+</body>
+</html>
+                        
